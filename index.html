@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cafe Finder - Discover Great Coffee Spots</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .logo::before {
+            content: "☕";
+            margin-right: 0.5rem;
+        }
+
+        .search-container {
+            margin: 2rem auto;
+            max-width: 800px;
+            padding: 0 2rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        input[type="text"] {
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-btn {
+            align-self: end;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        .search-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .search-btn:hover::before {
+            left: 100%;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem 2rem;
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 1.5rem;
+            height: fit-content;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .results-count {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .filter-btn {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .cafe-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .cafe-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .cafe-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .cafe-card.selected {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .cafe-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .cafe-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stars {
+            color: #ffc107;
+        }
+
+        .rating-text {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .cafe-address {
+            color: #777;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .cafe-distance {
+            color: #667eea;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .cafe-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-closed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .map-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 600px;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1000;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .control-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: #667eea;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border: 1px solid #f5c6cb;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .feature-note {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .demo-controls {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .demo-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .demo-btn:hover {
+            background: #218838;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .search-box {
+                flex-direction: column;
+            }
+
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                order: 2;
+            }
+
+            .map-container {
+                order: 1;
+            }
+
+            #map {
+                height: 400px;
+            }
+
+            .container {
+                padding: 0 1rem;
+            }
+
+            .search-container {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+    <!-- For production, replace YOUR_API_KEY with your actual Google Maps API key -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=[YOUR_API]&libraries=places&callback=initApp"></script> 
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">Cafe Finder</div>
+                <div style="font-size: 0.9rem; color: #666;">
+                    Discover great coffee spots near you
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-container">
+        <div class="search-box">
+            <div class="input-group">
+                <label for="locationInput">Location</label>
+                <input type="text" id="locationInput" placeholder="Enter city, address, or 'Current Location'">
+            </div>
+            <div class="input-group">
+                <label for="radiusInput">Search Radius (km)</label>
+                <input type="text" id="radiusInput" value="5" placeholder="5">
+            </div>
+            <button class="search-btn" onclick="searchCafes()">
+                Find Cafes
+            </button>
+        </div>
+        
+        <div class="demo-controls">
+            <button class="demo-btn" onclick="getCurrentLocation()">Use Current Location</button>
+        </div>
+    </div>
+
+    <div class="error" id="errorMessage"></div>
+    
+    <div class="loading" id="loadingSpinner">
+        <div class="spinner"></div>
+        <div>Finding amazing cafes near you...</div>
+    </div>
+
+    <div class="content">
+        <div class="sidebar">
+            <div class="results-header">
+                <span class="results-count" id="resultsCount">0 cafes found</span>
+                <button class="filter-btn" onclick="sortCafes()">Sort by Rating</button>
+            </div>
+            <div class="cafe-list" id="cafeList">
+                <div style="text-align: center; color: #666; padding: 2rem;">
+                    Enter a location and click "Find Cafes" to discover coffee spots, or try the demo data!
+                </div>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <div class="map-controls">
+                <button class="control-btn" onclick="toggleMapType()" title="Toggle Map Type">🗺️</button>
+                <button class="control-btn" onclick="centerMap()" title="Center Map">🎯</button>
+                <button class="control-btn" onclick="toggleTraffic()" title="Toggle Traffic">🚦</button>
+            </div>
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let map;
+        let userLocation = null;
+        let cafes = [];
+        let markers = [];
+        let infoWindow;
+        let selectedCafeIndex = -1;
+        let mapType = 'roadmap';
+        let trafficLayer;
+        let showTraffic = false;
+
+        // Initialize the application
+        function initApp() {
+            initMap();
+            setupEventListeners();
+            showMessage("Welcome! Enter a location and click 'Find Cafes' to discover coffee spots nearby.", "info");
+        }
+
+        // Initialize Google Maps (Mock implementation)
+        function initGoogleMaps() {
+            if (typeof google === 'undefined') {
+                window.google = {
+                    maps: {
+                        Map: function(element, options) {
+                            this.element = element;
+                            this.options = options;
+                            
+                            element.style.background = 'linear-gradient(135deg, #e8f4f8 0%, #c8e6f0 100%)';
+                            element.style.display = 'flex';
+                            element.style.alignItems = 'center';
+                            element.style.justifyContent = 'center';
+                            element.style.fontSize = '1.1rem';
+                            element.style.color = '#666';
+                            element.innerHTML = `
+                                <div style="text-align: center; padding: 2rem;">
+                                    <div style="font-size: 3rem; margin-bottom: 1rem;">🗺️</div>
+                                    <div><strong>Interactive Map</strong></div>
+                                    <div style="margin-top: 0.5rem; font-size: 0.9rem;">
+                                        Google Maps integration ready<br>
+                                        Showing demo location: New York City
+                                    </div>
+                                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.8); border-radius: 8px;">
+                                        <div style="color: #28a745; margin-bottom: 0.5rem;">✓ Map initialized</div>
+                                        <div style="color: #28a745; margin-bottom: 0.5rem;">✓ Markers ready</div>
+                                        <div style="color: #28a745;">✓ User interaction enabled</div>
+                                    </div>
+                                </div>
+                            `;
+                            
+                            return this;
+                        },
+                        Marker: function(options) {
+                            this.options = options;
+                            return this;
+                        },
+                        InfoWindow: function() {
+                            this.content = '';
+                            return this;
+                        },
+                        Geocoder: function() {
+                            return this;
+                        },
+                        TrafficLayer: function() {
+                            return this;
+                        },
+                        Size: function(width, height) {
+                            return this;
+                        }
+                    }
+                };
+                
+                // Mock methods
+                google.maps.Map.prototype.setCenter = function() {};
+                google.maps.Map.prototype.setZoom = function() {};
+                google.maps.Map.prototype.setMapTypeId = function() {};
+                google.maps.Map.prototype.addListener = function() {};
+                
+                google.maps.Marker.prototype.setMap = function() {};
+                google.maps.Marker.prototype.addListener = function() {};
+                
+                google.maps.InfoWindow.prototype.setContent = function(content) {
+                    this.content = content;
+                };
+                google.maps.InfoWindow.prototype.open = function() {};
+                google.maps.InfoWindow.prototype.close = function() {};
+                
+                google.maps.Geocoder.prototype.geocode = function(request, callback) {
+                    setTimeout(() => {
+                        callback([{
+                            geometry: {
+                                location: {
+                                    lat: () => 40.7549,
+                                    lng: () => -73.9840
+                                }
+                            }
+                        }], 'OK');
+                    }, 500);
+                };
+                
+                google.maps.TrafficLayer.prototype.setMap = function() {};
+            }
+        }
+
+        // Initialize the map
+        function initMap() {
+            const defaultLocation = { lat: 40.7549, lng: -73.9840 };
+            
+            map = new google.maps.Map(document.getElementById('map'), {
+                zoom: 13,
+                center: defaultLocation,
+                mapTypeId: mapType
+            });
+
+            infoWindow = new google.maps.InfoWindow();
+            trafficLayer = new google.maps.TrafficLayer();
+            
+            map.addListener('click', () => {
+                infoWindow.close();
+                clearSelection();
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            const locationInput = document.getElementById('locationInput');
+            const radiusInput = document.getElementById('radiusInput');
+            
+            locationInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchCafes();
+            });
+            
+            radiusInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') searchCafes();
+            });
+        }
+
+        // Main search function
+        async function searchCafes() {
+            const location = document.getElementById('locationInput').value.trim();
+            
+            if (!location) {
+                showError("Please enter a location to search.");
+                return;
+            }
+
+            showLoading(true);
+            clearError();
+
+            try {
+                if (location.toLowerCase() === 'current location') {
+                    await getCurrentLocation();
+                } else {
+                    await geocodeLocation(location);
+                }
+
+                // Use real Google Places API instead of demo data
+                await searchNearbyPlaces();
+                
+            } catch (error) {
+                showError("Error searching for cafes. Please try again.");
+                console.error('Search error:', error);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Search for nearby places using Google Places API
+        function searchNearbyPlaces() {
+            return new Promise((resolve, reject) => {
+                if (!userLocation) {
+                    reject(new Error('No user location available'));
+                    return;
+                }
+
+                const radius = parseInt(document.getElementById('radiusInput').value) * 1000; // Convert km to meters
+                
+                const request = {
+                    location: new google.maps.LatLng(userLocation.lat, userLocation.lng),
+                    radius: radius,
+                    type: 'cafe',
+                    keyword: 'coffee'
+                };
+
+                const service = new google.maps.places.PlacesService(map);
+                
+                service.nearbySearch(request, (results, status) => {
+                    if (status === google.maps.places.PlacesServiceStatus.OK && results) {
+                        cafes = results.map(place => ({
+                            name: place.name,
+                            rating: place.rating || 0,
+                            address: place.vicinity || 'Address not available',
+                            distance: calculateDistance(userLocation, {
+                                lat: place.geometry.location.lat(),
+                                lng: place.geometry.location.lng()
+                            }),
+                            isOpen: place.opening_hours ? place.opening_hours.open_now : null,
+                            price_level: place.price_level || 1,
+                            lat: place.geometry.location.lat(),
+                            lng: place.geometry.location.lng(),
+                            reviews: place.user_ratings_total || 0,
+                            place_id: place.place_id,
+                            photos: place.photos || [],
+                            types: place.types || []
+                        }));
+                        
+                        displayCafes();
+                        addCafeMarkers();
+                        showMessage(`Found ${cafes.length} cafes nearby!`, "success");
+                        resolve(cafes);
+                    } else {
+                        reject(new Error('Places search failed: ' + status));
+                    }
+                });
+            });
+        }
+
+        // Calculate distance between two points
+        function calculateDistance(pos1, pos2) {
+            const lat1 = pos1.lat;
+            const lng1 = pos1.lng;
+            const lat2 = pos2.lat;
+            const lng2 = pos2.lng;
+
+            const R = 6371; // Radius of the Earth in km
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLng = (lng2 - lng1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                     Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                     Math.sin(dLng/2) * Math.sin(dLng/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            const distance = R * c;
+            
+            return distance < 1 ? 
+                Math.round(distance * 1000) + ' m' : 
+                distance.toFixed(1) + ' km';
+        }
+
+        // Get current location
+        function getCurrentLocation() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    showError("Geolocation is not supported by this browser.");
+                    reject(new Error("Geolocation not supported"));
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        
+                        map.setCenter(userLocation);
+                        map.setZoom(15);
+                        
+                        addUserLocationMarker();
+                        showMessage("Location found! Loading nearby cafes...", "success");
+                        resolve(userLocation);
+                    },
+                    (error) => {
+                        showError("Unable to get your location. Please enter it manually.");
+                        reject(error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 300000
+                    }
+                );
+            });
+        }
+
+        // Geocode location
+        function geocodeLocation(location) {
+            return new Promise((resolve, reject) => {
+                const geocoder = new google.maps.Geocoder();
+                
+                geocoder.geocode({ address: location }, (results, status) => {
+                    if (status === 'OK') {
+                        userLocation = {
+                            lat: results[0].geometry.location.lat(),
+                            lng: results[0].geometry.location.lng()
+                        };
+                        
+                        map.setCenter(userLocation);
+                        map.setZoom(13);
+                        
+                        addUserLocationMarker();
+                        resolve(userLocation);
+                    } else {
+                        reject(new Error('Geocoding failed: ' + status));
+                    }
+                });
+            });
+        }
+
+        // Add user location marker
+        function addUserLocationMarker() {
+            if (userLocation) {
+                new google.maps.Marker({
+                    position: userLocation,
+                    map: map,
+                    title: 'Your Location'
+                });
+            }
+        }
+
+        // Display cafes in the sidebar
+        function displayCafes() {
+            const cafeList = document.getElementById('cafeList');
+            const resultsCount = document.getElementById('resultsCount');
+            
+            resultsCount.textContent = `${cafes.length} cafes found`;
+            
+            if (cafes.length === 0) {
+                cafeList.innerHTML = '<div style="text-align: center; color: #666; padding: 2rem;">No cafes found in this area.</div>';
+                return;
+            }
+
+            cafeList.innerHTML = cafes.map((cafe, index) => `
+                <div class="cafe-card" onclick="selectCafe(${index})">
+                    <div class="cafe-status ${cafe.isOpen ? 'status-open' : 'status-closed'}">
+                        ${cafe.isOpen ? 'Open' : 'Closed'}
+                    </div>
+                    <div class="cafe-name">${cafe.name}</div>
+                    <div class="cafe-rating">
+                        <span class="stars">${generateStars(cafe.rating)}</span>
+                        <span class="rating-text">${cafe.rating} (${cafe.reviews} reviews)</span>
+                    </div>
+                    <div class="cafe-address">${cafe.address}</div>
+                    <div class="cafe-distance">${cafe.distance}</div>
+                </div>
+            `).join('');
+        }
+
+        // Generate star rating display
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            let stars = '';
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '★';
+            }
+            
+            if (hasHalfStar) {
+                stars += '☆';
+            }
+            
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '☆';
+            }
+            
+            return stars;
+        }
+
+        // Add cafe markers to map
+        function addCafeMarkers() {
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+
+            cafes.forEach((cafe, index) => {
+                const marker = new google.maps.Marker({
+                    position: { lat: cafe.lat, lng: cafe.lng },
+                    map: map,
+                    title: cafe.name
+                });
+
+                marker.addListener('click', () => {
+                    selectCafe(index);
+                    showInfoWindow(marker, cafe);
+                });
+
+                markers.push(marker);
+            });
+        }
+
+        // Select a cafe
+        function selectCafe(index) {
+            clearSelection();
+            selectedCafeIndex = index;
+            
+            const cafeCards = document.querySelectorAll('.cafe-card');
+            if (cafeCards[index]) {
+                cafeCards[index].classList.add('selected');
+                cafeCards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            const cafe = cafes[index];
+            map.setCenter({ lat: cafe.lat, lng: cafe.lng });
+            map.setZoom(16);
+
+            if (markers[index]) {
+                showInfoWindow(markers[index], cafe);
+            }
+        }
+
+        // Clear selection
+        function clearSelection() {
+            selectedCafeIndex = -1;
+            document.querySelectorAll('.cafe-card.selected').forEach(card => {
+                card.classList.remove('selected');
+            });
+            infoWindow.close();
+        }
+
+        // Show info window for a cafe
+        function showInfoWindow(marker, cafe) {
+            const content = `
+                <div style="max-width: 250px;">
+                    <div style="font-weight: 600; margin-bottom: 8px;">${cafe.name}</div>
+                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                        <span style="color: #ffc107;">${generateStars(cafe.rating)}</span>
+                        <span style="font-size: 0.9rem;">${cafe.rating} (${cafe.reviews} reviews)</span>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #666;">
+                        <div style="margin-bottom: 4px;"><strong>Address:</strong> ${cafe.address}</div>
+                        <div style="margin-bottom: 4px;"><strong>Distance:</strong> ${cafe.distance}</div>
+                        <div style="margin-bottom: 4px;"><strong>Status:</strong> 
+                            <span style="color: ${cafe.isOpen ? 'green' : 'red'}">
+                                ${cafe.isOpen ? 'Open' : 'Closed'}
+                            </span>
+                        </div>
+                        <div><strong>Price:</strong> ${'$'.repeat(cafe.price_level)}</div>
+                    </div>
+                </div>
+            `;
+            
+            infoWindow.setContent(content);
+            infoWindow.open(map, marker);
+        }
+
+        // Sort cafes by rating
+        function sortCafes() {
+            cafes.sort((a, b) => b.rating - a.rating);
+            displayCafes();
+            addCafeMarkers();
+            showMessage("Cafes sorted by rating!", "success");
+        }
+
+        // Toggle map type
+        function toggleMapType() {
+            mapType = mapType === 'roadmap' ? 'satellite' : 'roadmap';
+            map.setMapTypeId(mapType);
+            showMessage(`Switched to ${mapType} view`, "info");
+        }
+
+        // Center map on user location
+        function centerMap() {
+            if (userLocation) {
+                map.setCenter(userLocation);
+                map.setZoom(13);
+                showMessage("Map centered on your location", "info");
+            } else {
+                showMessage("Location not available. Try searching first.", "warning");
+            }
+        }
+
+        // Toggle traffic layer
+        function toggleTraffic() {
+            showTraffic = !showTraffic;
+            if (showTraffic) {
+                trafficLayer.setMap(map);
+                showMessage("Traffic layer enabled", "info");
+            } else {
+                trafficLayer.setMap(null);
+                showMessage("Traffic layer disabled", "info");
+            }
+        }
+
+        // Utility functions
+        function simulateApiCall() {
+            return new Promise(resolve => {
+                setTimeout(resolve, 1000 + Math.random() * 1000);
+            });
+        }
+
+        function showLoading(show) {
+            const spinner = document.getElementById('loadingSpinner');
+            if (show) {
+                spinner.classList.add('show');
+            } else {
+                spinner.classList.remove('show');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            setTimeout(() => {
+                errorDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        function clearError() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.remove('show');
+        }
+
+        function showMessage(message, type = "info") {
+            console.log(`${type.toUpperCase()}: ${message}`);
+            
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'error' ? '#dc3545' : type === 'success' ? '#28a745' : '#17a2b8'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 10000;
+                font-weight: 500;
+                max-width: 300px;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Initialize the app when the page loads
+        window.addEventListener('load', () => {
+            initApp();
+        });
+
+        // Additional features that could be implemented in production:
+        // 1. Real Google Maps API integration with API key
+        // 2. Google Places API for actual cafe data
+        // 3. User reviews and ratings system
+        // 4. Favorites functionality with local storage
+        // 5. Advanced filtering (price, amenities, hours)
+        // 6. Directions integration
+        // 7. Real-time availability updates
+        // 8. Social sharing features
+        // 9. User authentication and profiles
+        // 10. Mobile app version with push notifications
+
+        // Export for testing (if needed)
+        if (typeof module !== 'undefined' && module.exports) {
+            module.exports = {
+                searchCafes,
+                loadDemoData,
+                selectCafe,
+                sortCafes,
+                generateStars,
+                showMessage
+            };
+        }
+    </script>
+</body>
+</html>
